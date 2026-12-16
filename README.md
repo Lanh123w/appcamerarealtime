@@ -2,6 +2,7 @@
 
 Ứng dụng Android nằm trong `app/`, máy chủ hỗ trợ cuộc gọi nằm trong `call-server/`.
 Máy chủ hiện dùng Cloudflare Workers; xem [CALL_SETUP.md](CALL_SETUP.md) để cấu hình.
+Cũng có thể triển khai máy chủ lên Vercel theo [VERCEL_SETUP.md](VERCEL_SETUP.md).
 
 ## Cấu hình máy phát triển
 
