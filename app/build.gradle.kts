@@ -9,7 +9,7 @@ val callProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 val callServerUrl = providers.gradleProperty("CALL_SERVER_URL")
-    .orElse(callProperties.getProperty("CALL_SERVER_URL", "")).get()
+    .orElse(callProperties.getProperty("CALL_SERVER_URL", "https://appcamerarealtime.vercel.app")).get()
 val cloudinaryApiSecret = providers.gradleProperty("CLOUDINARY_API_SECRET")
     .orElse(callProperties.getProperty("CLOUDINARY_API_SECRET", "")).get()
     .replace("\\", "\\\\").replace("\"", "\\\"")

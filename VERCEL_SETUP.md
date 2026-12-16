@@ -25,11 +25,16 @@ biến môi trường cần một lần deploy mới. API gồm `GET /health`, `
 `POST /calls/notify` và `POST /account/delete`. Trừ `/health`, các endpoint yêu cầu
 Firebase ID token và kiểm tra quyền. `/health` không kiểm tra FCM hoặc TURN.
 
+Project hiện tại đã liên kết GitHub và có production tại
+`https://appcamerarealtime.vercel.app`. Vercel đang dùng `TURN_ICE_SERVERS` lấy từ
+Cloudflare; nếu credential Metered bị hết hạn, thay đổi hoặc thu hồi, cần cập nhật
+secret này hoặc thay bằng `TURN_CREDENTIALS_URL`, rồi deploy lại.
+
 ## Kết nối app
 
-Sau khi đã deploy và kiểm tra các endpoint với tài khoản hợp lệ, cập nhật
-`CALL_SERVER_URL=https://<ten-project>.vercel.app` trong `local.properties`, build
-APK và cài lên cả hai máy. Giữ URL Cloudflare cũ cho đến khi kiểm tra xong. Thử gọi
+App mặc định dùng URL Vercel ở trên. Nếu `local.properties` có `CALL_SERVER_URL`,
+giá trị đó sẽ ghi đè mặc định; cập nhật nó khi cần đổi máy chủ. Build APK và cài
+lên cả hai máy. Giữ URL Cloudflare cũ cho đến khi kiểm tra xong. Thử gọi
 thoại/video hai chiều và thông báo khi app ở nền; dùng `CALL_FORCE_RELAY=true` như
 trong [CALL_SETUP.md](CALL_SETUP.md) để kiểm tra riêng TURN.
 
