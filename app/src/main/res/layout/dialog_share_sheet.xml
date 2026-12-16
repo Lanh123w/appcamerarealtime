@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#1C1C1E"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chia sẻ đến..."
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:layout_gravity="center"
+        android:layout_marginBottom="20dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="24dp">
+        <ImageView android:id="@+id/btnShare" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_share" android:layout_margin="10dp" />
+        <ImageView android:id="@+id/btnMsg" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/stat_notify_chat" android:layout_margin="10dp" />
+        <ImageView android:id="@+id/btnInsta" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_camera" android:layout_margin="10dp" />
+        <ImageView android:id="@+id/btnSnap" android:layout_width="48dp" android:layout_height="48dp" android:src="@android:drawable/ic_menu_gallery" android:layout_margin="10dp" />
+    </LinearLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#33FFFFFF" android:layout_marginBottom="20dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button android:id="@+id/btnSave" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Lưu" android:backgroundTint="#2C2C2E" android:textColor="@android:color/white"/>
+        <Space android:layout_width="16dp" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btnDelete" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Xóa" android:backgroundTint="#FF5252" android:textColor="@android:color/white"/>
+    </LinearLayout>
+</LinearLayout>

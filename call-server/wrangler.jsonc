@@ -1,0 +1,14 @@
+{
+    "$schema":  "node_modules/wrangler/config-schema.json",
+    "name":  "cmrrealtime-calls",
+    "main":  "src/worker.js",
+    "compatibility_date":  "2026-11-01",
+    "workers_dev":  true,
+    "vars":  {
+                 "FIREBASE_PROJECT_ID":  "cmrrealtime",
+                 "FIREBASE_WEB_API_KEY":  "AIzaSyAsbUIu1NLMS2P5RFLy-oGLzHbYWidj0sM"
+             },
+    "observability":  {
+                          "enabled":  true
+                      }
+}

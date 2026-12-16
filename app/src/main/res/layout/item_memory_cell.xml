@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="80dp"
+    android:layout_margin="2dp">
+
+    <!-- Ngày không có ảnh: Hiển thị chấm tròn mờ -->
+    <View
+        android:id="@+id/vEmptyDot"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_gravity="center"
+        android:background="@drawable/dock_camera_circle_white"
+        android:backgroundTint="#33FFFFFF"
+        android:visibility="gone" />
+
+    <!-- Ngày có ảnh: Hiển thị ảnh đầu tiên -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:cardCornerRadius="12dp"
+        app:cardBackgroundColor="#2C2C2E"
+        app:cardElevation="0dp">
+
+        <ImageView
+            android:id="@+id/ivMemoryImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@android:drawable/ic_menu_report_image" />
+    </com.google.android.material.card.MaterialCardView>
+
+</FrameLayout>

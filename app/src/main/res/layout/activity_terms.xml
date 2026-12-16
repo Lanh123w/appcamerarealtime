@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/black"
+    android:padding="16dp"
+    android:fitsSystemWindows="true">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Điều khoản sử dụng"
+        android:textColor="@color/amber"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/tvTermsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="4dp"
+            android:text="Chào mừng bạn đến với ứng dụng CMRREALTIME.\n\nBằng việc đăng ký và sử dụng ứng dụng, bạn đồng ý với các Điều khoản Dịch vụ và Chính sách Bảo mật dưới đây:\n\n1. THU THẬP VÀ SỬ DỤNG THÔNG TIN CÁ NHÂN\n- Chúng tôi thu thập thông tin tài khoản (Email, Tên hiển thị, Ảnh đại diện) để cung cấp dịch vụ mạng xã hội khoảnh khắc.\n- Quyền Camera và Micro chỉ được sử dụng khi bạn thực hiện chụp ảnh hoặc quay video khoảnh khắc.\n- Quyền Vị trí (GPS) được dùng để hiển thị nhãn vị trí thời gian thực trên các bức ảnh theo lựa chọn của bạn.\n\n2. QUYỀN RIÊNG TƯ VÀ BẢO MẬT DỮ LIỆU\n- Tất cả nội dung tin nhắn giữa các người dùng được mã hóa an toàn trên hệ thống.\n- Chúng tôi cam kết KHÔNG bán, chia sẻ hoặc tiết lộ thông tin cá nhân của bạn cho bên thứ ba vì mục đích thương mại.\n\n3. QUY ĐỊNH NỘI DUNG VÀ HÀNH VI\n- Người dùng cam kết không đăng tải các nội dung vi phạm pháp luật, khiêu dâm, bạo lực, phản cảm hoặc xúc phạm người khác.\n- Chúng tôi bảo lưu quyền vô hiệu hóa hoặc xóa tài khoản của các hành vi vi phạm điều khoản dịch vụ mà không cần báo trước.\n\n4. QUYỀN CỦA NGƯỜI DÙNG\n- Bạn có quyền chỉnh sửa thông tin cá nhân, thay đổi ảnh đại diện, hoặc xóa toàn bộ bài viết/khoảnh khắc của mình bất kỳ lúc nào."
+            android:textColor="@color/white70"
+            android:textSize="14sp" />
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="52dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/surface"
+        android:text="Quay lại"
+        android:textColor="@color/white" />
+</LinearLayout>

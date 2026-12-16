@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="4dp">
+
+    <!-- Avatar with Yellow/Amber Streak Badge Border -->
+    <FrameLayout
+        android:layout_width="52dp"
+        android:layout_height="52dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="@color/black"
+            app:strokeColor="@color/amber"
+            app:strokeWidth="2.5dp">
+
+            <ImageView
+                android:id="@+id/ivFriendAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@android:drawable/ic_menu_report_image" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Small Fire Badge Icon -->
+        <TextView
+            android:id="@+id/tvStreakBadgeSmall"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/dock_camera_ring_amber"
+            android:gravity="center"
+            android:text="🔥"
+            android:textSize="10sp"
+            android:visibility="gone"
+            tools:visibility="visible"/>
+    </FrameLayout>
+
+    <!-- Friend Name -->
+    <TextView
+        android:id="@+id/tvFriendName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="14dp"
+        android:textColor="@color/white"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        tools:text="Ngọc Mai" />
+
+    <!-- Remove 'X' Button -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/btnRemoveFriend"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:cardBackgroundColor="#2C2C2E"
+        app:cardCornerRadius="16dp"
+        app:strokeWidth="0dp"
+        android:clickable="true"
+        android:focusable="true">
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_close"
+            app:tint="@color/white54" />
+    </com.google.android.material.card.MaterialCardView>
+
+</LinearLayout>

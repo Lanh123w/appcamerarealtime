@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    android:background="#18191A">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="#242526"
+        app:navigationIcon="@drawable/ic_back_ios"
+        app:title="Quản lý kết bạn &amp; Người theo dõi"
+        app:titleTextColor="@color/white" />
+
+    <!-- 3 Tabs / Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="center"
+        android:background="#242526">
+
+        <Button
+            android:id="@+id/btnTabReceived"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+        android:minHeight="48dp"
+            android:layout_weight="1"
+            android:text="Lời mời nhận"
+            android:textSize="11sp"
+            android:backgroundTint="#2D88FF"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnTabSent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+        android:minHeight="48dp"
+            android:layout_weight="1"
+            android:text="Đã gửi"
+            android:textSize="11sp"
+            android:backgroundTint="#3A3B3C"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnTabFollowers"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+        android:minHeight="48dp"
+            android:layout_weight="1"
+            android:text="Người theo dõi"
+            android:textSize="11sp"
+            android:backgroundTint="#3A3B3C"
+            android:textColor="@color/white"
+            app:cornerRadius="18dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvRequestsState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:textColor="#B0B3B8"
+            android:text="Đang tải…"
+            android:padding="24dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvReceived"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="visible" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvSent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvFollowers"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+</LinearLayout>

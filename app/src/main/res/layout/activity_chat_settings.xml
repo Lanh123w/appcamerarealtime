@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="40dp">
+
+        <!-- Header: Avatar + Name -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="40dp"
+            android:paddingBottom="32dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivChatAvatar"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:scaleType="centerCrop"
+                android:src="@android:drawable/ic_menu_report_image"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+
+            <TextView
+                android:id="@+id/tvChatName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Tên người dùng"
+                android:textColor="@color/white"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Quick Actions Grid -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingHorizontal="24dp">
+
+            <include layout="@layout/item_chat_action_icon" android:id="@+id/btnProfile" />
+            <include layout="@layout/item_chat_action_icon" android:id="@+id/btnNickname" />
+            <include layout="@layout/item_chat_action_icon" android:id="@+id/btnSearch" />
+            <include layout="@layout/item_chat_action_icon" android:id="@+id/btnTheme" />
+        </LinearLayout>
+
+        <!-- Media Grid Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="20dp"
+            android:text="File phương tiện, liên kết và file"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMediaGrid"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginHorizontal="16dp"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <!-- Settings List -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="20dp">
+
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnMute" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnAudio" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnCreateGroup" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2C2C2E" android:layout_marginVertical="10dp"/>
+
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnAutoSave" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnPinned" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnShareContact" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2C2C2E" android:layout_marginVertical="10dp"/>
+
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnDisappearingMessages" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnReadReceipts" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnTypingStatus" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnPermissions" />
+            <include layout="@layout/item_chat_setting_row" android:id="@+id/btnEncryption" />
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2C2C2E" android:layout_marginVertical="10dp"/>
+
+            <include layout="@layout/item_chat_setting_row_danger" android:id="@+id/btnBlock" />
+            <include layout="@layout/item_chat_setting_row_danger" android:id="@+id/btnRestrict" />
+            <include layout="@layout/item_chat_setting_row_danger" android:id="@+id/btnReport" />
+            <include layout="@layout/item_chat_setting_row_danger" android:id="@+id/btnDeleteChat" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

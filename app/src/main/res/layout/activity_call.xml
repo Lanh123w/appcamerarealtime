@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/callRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1C1C1E"
+    android:fitsSystemWindows="true">
+
+    <!-- Remote Video View (Fullscreen) -->
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/remoteVideoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Local Video View (PiP, Top Right) -->
+    <org.webrtc.SurfaceViewRenderer
+        android:id="@+id/localVideoView"
+        android:layout_width="120dp"
+        android:layout_height="160dp"
+        android:layout_margin="24dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Background for Audio Call / Connecting -->
+    <ImageView
+        android:id="@+id/ivCallBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:alpha="0.25"
+        android:contentDescription="Background" />
+
+    <!-- Top Caller Bar (Messenger style overlay) -->
+    <TextView
+        android:id="@+id/tvTopCallTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp"
+        android:textColor="#B0B3B8"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="00:15" />
+
+    <!-- Minimize Button (Messenger Style, Top Left) -->
+    <ImageView
+        android:id="@+id/btnMinimizeCall"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="32dp"
+        android:src="@drawable/ic_back_ios"
+        android:rotation="270"
+        app:tint="@color/white"
+        android:background="@drawable/dock_item_selected_bg"
+        android:padding="8dp"
+        android:contentDescription="Minimize"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Caller Info (Avatar + Name + Status for Audio Call) -->
+    <LinearLayout
+        android:id="@+id/llCallerInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottomControls"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivCallerAvatar"
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/default_avatar"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+            app:strokeColor="@color/white"
+            app:strokeWidth="3dp" />
+
+        <TextView
+            android:id="@+id/tvCallerName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Đang kết nối..."
+            android:textColor="@color/white"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:shadowColor="@color/black"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="4" />
+
+        <TextView
+            android:id="@+id/tvCallStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Đang đổ chuông..."
+            android:textColor="#B0B3B8"
+            android:textSize="16sp"
+            android:shadowColor="@color/black"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="4" />
+    </LinearLayout>
+
+    <!-- Bottom Controls (Mute, Flip, End Call, Speaker) -->
+    <LinearLayout
+        android:id="@+id/bottomControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingBottom="50dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- Mute Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnMuteCall"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#3A3B3C"
+            app:cardCornerRadius="28dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:id="@+id/ivMuteIcon"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_mic"
+                app:tint="@color/white"
+                android:contentDescription="Mute" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Flip Camera Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnFlipCall"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#3A3B3C"
+            app:cardCornerRadius="28dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@android:drawable/ic_menu_rotate"
+                app:tint="@color/white"
+                android:contentDescription="Flip Camera" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Video On/Off Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnVideoToggle"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#3A3B3C"
+            app:cardCornerRadius="28dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:id="@+id/ivVideoToggleIcon"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_videocam"
+                app:tint="@color/white"
+                android:contentDescription="Video Toggle" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Upgrade to Video Call Button (for Voice Call) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnUpgradeToVideo"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#1877F2"
+            app:cardCornerRadius="28dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_videocam"
+                app:tint="@color/white"
+                android:contentDescription="Upgrade to Video" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- End Call Button (Red) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnEndCall"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#FF3B30"
+            app:cardCornerRadius="34dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                app:tint="@color/white"
+                android:contentDescription="End Call" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Speaker Button -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnSpeakerCall"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="#3A3B3C"
+            app:cardCornerRadius="28dp"
+            app:strokeWidth="0dp"
+            android:clickable="true"
+            android:focusable="true">
+            <ImageView
+                android:id="@+id/ivSpeakerIcon"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_speaker"
+                app:tint="@color/white"
+                android:contentDescription="Speaker" />
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

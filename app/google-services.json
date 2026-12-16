@@ -1,0 +1,56 @@
+{
+  "project_info": {
+    "project_number": "2864883170",
+    "firebase_url": "https://cmrrealtime-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "cmrrealtime",
+    "storage_bucket": "cmrrealtime.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:2864883170:android:e72bb9a3b574b4d81945bb",
+        "android_client_info": {
+          "package_name": "com.locketapp.locket_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "2864883170-chim7fpaqmvherjdmb89nes4cb4eivmd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.locketapp.locket_app",
+            "certificate_hash": "38b2c743422dba2bde67eb16c646798a781e1514"
+          }
+        },
+        {
+          "client_id": "2864883170-gkc318it62pg2c8t5ujdokgkihqb9bq5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.locketapp.locket_app",
+            "certificate_hash": "7ff63341272359073d58154699cd38df577953fd"
+          }
+        },
+        {
+          "client_id": "2864883170-n46pnipllgqmlq63q9nbu8h8rbtakhc7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsbUIu1NLMS2P5RFLy-oGLzHbYWidj0sM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "2864883170-n46pnipllgqmlq63q9nbu8h8rbtakhc7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="8dp">
+    <ImageView
+        android:id="@+id/ivActionIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/dock_item_selected_bg"
+        android:padding="12dp"
+        android:src="@android:drawable/ic_menu_edit"
+        android:contentDescription="Action" />
+    <TextView
+        android:id="@+id/tvActionName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/white70"
+        android:textSize="12sp"
+        android:text="Action" />
+</LinearLayout>

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:name=".LocketApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.APPCMRREALTIME">
+
+        <activity
+            android:name=".ui.SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".features.auth.AuthActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.auth.TermsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.chat.ChatDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".features.friends.AddFriendActivity"
+            android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="cmrrealtime.locket.app" />
+                <data android:pathPrefix="/add" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="locket" />
+                <data android:host="add" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".features.profile.ProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.feed.FeedActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.feed.PhotoViewerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.APPCMRREALTIME.FullScreen" />
+
+        <activity
+            android:name=".features.feed.PhotoPreviewActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.chat.CreateGroupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.feed.MemoryDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.APPCMRREALTIME.FullScreen" />
+
+        <activity
+            android:name=".features.stories.StoryViewerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.MyStoryViewerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.CreateStoryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.MyStoriesArchiveActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.NoteActivityLogActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.FriendNoteViewerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.profile.FriendProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.stories.HighlightsPickerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.profile.EditProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.chat.ChatSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.calls.activities.IncomingCallActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:excludeFromRecents="true" />
+
+        <activity
+            android:name=".features.calls.activities.VoiceCallActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <activity
+            android:name=".features.calls.activities.VideoCallActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <service
+            android:name=".features.calls.services.CallForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|camera|microphone" />
+
+        <service
+            android:name=".features.calls.services.CallFirebaseMessagingService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".features.friends.ManageRequestsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.friends.FriendListActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".features.profile.ActivityLogActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>

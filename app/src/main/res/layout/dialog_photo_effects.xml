@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1C1C1E"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chú thích"
+        android:textColor="@color/white"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/generalSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle">
+
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/btnText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Aa Văn bản" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+            <Button android:id="@+id/btnReview" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⭐ Review" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/btnMusic" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="🎵 Đang phát" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+            <Button android:id="@+id/btnLocation" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="📍 Vị trí" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/btnWeather" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="☀️ Thời tiết" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+            <Button android:id="@+id/btnTime" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⏰ 8:42 CH" style="@style/Widget.MaterialComponents.Button.TextButton" android:textColor="@color/white" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvDecorative"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Decorative"
+        android:textColor="@color/white54"
+        android:textSize="16sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/generalSection" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintTop_toBottomOf="@id/tvDecorative"
+        android:layout_marginTop="16dp">
+
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="🪩 Party Time!" android:backgroundTint="#81C784" android:layout_margin="4dp"/>
+            <Button android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="🌙 Goodnight" android:backgroundTint="#7E57C2" android:layout_margin="4dp"/>
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="🕶️ OOTD" android:backgroundTint="#FFFFFF" android:textColor="@color/black" android:layout_margin="4dp"/>
+            <Button android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="🥰 Miss you" android:backgroundTint="#E53935" android:layout_margin="4dp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

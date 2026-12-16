@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="white70">#B3FFFFFF</color>
+    <color name="white54">#8AFFFFFF</color>
+    <color name="white38">#61FFFFFF</color>
+    <color name="white24">#3DFFFFFF</color>
+    <color name="white12">#1FFFFFFF</color>
+    <color name="white10">#1AFFFFFF</color>
+    <color name="amber">#FFC107</color>
+    <color name="dock">#E01C1C1E</color>
+    <color name="surface">#1C1C1E</color>
+    <color name="sheet">#121212</color>
+    <color name="search">#2A2A2A</color>
+    <color name="bubble_ban">#2C2C2E</color>
+</resources>

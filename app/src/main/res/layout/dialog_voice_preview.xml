@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#242526"
+    android:padding="20dp"
+    android:gravity="center_horizontal">
+
+    <!-- Top Handle Bar -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:background="#B0B3B8"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Top Helper Text (Image 4 Style) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Trượt ngón tay trên bản thu âm để phát từ điểm bất kỳ."
+        android:textColor="#B0B3B8"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Voice Waveform Card (Image 4 Style) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_chat_input"
+        android:backgroundTint="#3A3B3C"
+        android:paddingHorizontal="16dp"
+        android:layout_marginBottom="36dp">
+
+        <ImageView
+            android:id="@+id/btnPausePlayPreview"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_media_pause"
+            app:tint="@color/white"
+            android:contentDescription="Play/Pause" />
+
+        <TextView
+            android:id="@+id/tvWaveformPreview"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="••••••••••••••••••••••••••••••"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:letterSpacing="0.1" />
+
+        <TextView
+            android:id="@+id/tvTimerPreview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="0:06" />
+
+        <ImageView
+            android:id="@+id/btnMicMore"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="12dp"
+            android:src="@android:drawable/ic_btn_speak_now"
+            app:tint="#B0B3B8"
+            android:contentDescription="Mic" />
+
+    </LinearLayout>
+
+    <!-- Bottom Actions Row: Delete (Red), Re-record (Blue), Send (Blue) (Image 4 Style) -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="12dp">
+
+        <!-- Red Delete Trash -->
+        <ImageView
+            android:id="@+id/btnDeleteVoiceLog"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:src="@android:drawable/ic_menu_delete"
+            app:tint="#FF5252"
+            android:contentDescription="Delete"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- Blue Refresh / Re-record -->
+        <ImageView
+            android:id="@+id/btnRefreshVoiceLog"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_toEndOf="@id/btnDeleteVoiceLog"
+            android:layout_marginStart="28dp"
+            android:layout_centerVertical="true"
+            android:src="@android:drawable/stat_notify_sync"
+            app:tint="#1877F2"
+            android:contentDescription="Refresh"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- Blue Send Arrow -->
+        <ImageView
+            android:id="@+id/btnSendVoiceLog"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:src="@drawable/ic_send"
+            app:tint="#1877F2"
+            android:contentDescription="Send"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </RelativeLayout>
+
+</LinearLayout>

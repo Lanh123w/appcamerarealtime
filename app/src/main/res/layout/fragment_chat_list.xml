@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    >
+    <com.google.android.material.appbar.AppBarLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/black" app:elevation="0dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp" app:layout_scrollFlags="scroll|enterAlways">
+
+    <!-- Header Row -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@+id/tvChatTitle"
+            android:layout_width="match_parent"
+            android:layout_toStartOf="@id/ivChatHeaderAvatar"
+            android:layout_height="wrap_content"
+            android:text="Đoạn chat"
+            android:textColor="@color/amber"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/ivChatHeaderAvatar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_alignParentEnd="true"
+            android:scaleType="centerCrop"
+            android:src="@drawable/default_avatar" />
+    </RelativeLayout>
+
+    <!-- Search Bar -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/searchCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginTop="16dp"
+        app:cardBackgroundColor="#262626"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="0dp">
+        <EditText
+            android:id="@+id/etSearchChat"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:maxLines="1"
+            android:hint="Tìm kiếm bạn bè..."
+            android:textColorHint="#8AFFFFFF"
+            android:textColor="@color/white"
+            android:paddingHorizontal="16dp"
+            android:background="@android:color/transparent"
+            android:importantForAutofill="no"
+            android:inputType="text"/>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Story Tray (Messenger style, starting with "Tin của bạn" at index 0) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvStoryTray"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+    </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+    <!-- Conversation List -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvConversationList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:paddingHorizontal="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="104dp"
+        android:layout_marginTop="12dp" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
