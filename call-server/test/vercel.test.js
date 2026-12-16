@@ -22,3 +22,11 @@ test("Vercel entry points retain authentication and method checks", async () => 
     assert.equal(wrongMethod.status, 404);
   }
 });
+
+test("Vercel entry point forwards the authorization header", async () => {
+  const response = await ice.fetch(new Request("https://example.test/api/ice", {
+    method: "POST", headers: { Authorization: "Bearer invalid-token" }, body: "{}"
+  }));
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Invalid Firebase token" });
+});
