@@ -235,7 +235,7 @@ public class ChatListFragment extends Fragment {
     private void showCreateNoteDialog() {
         String uid=FirebaseAuth.getInstance().getUid(); if(uid == null || openingNote) return;
         openingNote=true;
-        FirebaseFirestore.getInstance().collection("users").document(uid).get().addOnCompleteListener(result -> {
+        FirebaseFirestore.getInstance().collection("notes").document(uid).get().addOnCompleteListener(result -> {
             openingNote=false; if(binding == null || !isAdded()) return;
             if(!result.isSuccessful()) { Toast.makeText(requireContext(),"Không tải được ghi chú. Hãy thử lại.",Toast.LENGTH_SHORT).show(); return; }
             com.google.firebase.firestore.DocumentSnapshot doc=result.getResult();

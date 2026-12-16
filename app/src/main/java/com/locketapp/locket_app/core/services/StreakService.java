@@ -88,79 +88,45 @@ public class StreakService {
         return count;
     }
 
+    // Calendar days are shared by both participants, regardless of device timezone.
+    private static String vietnamDate(String pattern) {
+        SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+        format.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        return format.format(new Date());
+    }
+
     public void updateChatStreak(String myUid, String friendId, String chatId) {
-        AppExecutors.getInstance().diskIO().execute(() -> {
-            String streakId = myUid.compareTo(friendId) < 0 ? myUid + "_" + friendId : friendId + "_" + myUid;
-            DocumentReference streakRef = db.collection(Constants.COLLECTION_STREAKS).document(streakId);
-            String today = dateFormat.format(new Date());
-
-            streakRef.get().addOnSuccessListener(doc -> {
-                if (!doc.exists()) {
-                    Map<String, Object> data = new HashMap<>();
-                    data.put(Constants.FIELD_STREAK_COUNT, 0);
-                    data.put(Constants.FIELD_STREAK_IS_ACTIVE, true);
-                    data.put(Constants.FIELD_STREAK_UIDS, Arrays.asList(myUid, friendId));
-                    data.put(Constants.FIELD_STREAK_INTERACTED_TODAY, Arrays.asList(myUid));
-                    data.put(Constants.FIELD_STREAK_LAST_INTERACTION, FieldValue.serverTimestamp());
-                    data.put(Constants.FIELD_STREAK_LAST_INTERACTION_DATE, today);
-                    streakRef.set(data);
-                } else {
-                    long count = doc.getLong(Constants.FIELD_STREAK_COUNT) != null ? doc.getLong(Constants.FIELD_STREAK_COUNT) : 0;
-                    boolean isActive = Boolean.TRUE.equals(doc.getBoolean(Constants.FIELD_STREAK_IS_ACTIVE));
-                    List<String> interactedToday = (List<String>) doc.get(Constants.FIELD_STREAK_INTERACTED_TODAY);
-                    if (interactedToday == null) interactedToday = new ArrayList<>();
-                    else interactedToday = new ArrayList<>(interactedToday);
-                    
-                    String lastDate = doc.getString(Constants.FIELD_STREAK_LAST_INTERACTION_DATE);
-
-                    Map<String, Object> updates = new HashMap<>();
-
-                    if (!today.equals(lastDate)) {
-                        long diffDays = getDaysDifferenceFromDateString(lastDate, today);
-                        if (diffDays == 1) {
-                            // Bước sang ngày kế tiếp (VD: hôm qua nhắn, hôm nay nhắn)
-                            if (interactedToday.size() < 2) {
-                                // Ngày hôm qua không đủ 2 người nhắn tin -> Chuỗi tắt và reset về 0
-                                count = 0;
-                                isActive = false;
-                                sendSystemMessage(chatId, "Chuỗi nhắn tin đã tắt 🔥. Bấm vào đây để thắp lại!", "streak_off");
-                            }
-                            interactedToday = new ArrayList<>(Arrays.asList(myUid));
-                        } else if (diffDays > 1) {
-                            // Đã bỏ lỡ từ 2 ngày trở lên -> Reset chuỗi về 0
-                            count = 0;
-                            isActive = false;
-                            sendSystemMessage(chatId, "Chuỗi nhắn tin đã tắt 🔥. Bấm vào đây để thắp lại!", "streak_off");
-                            interactedToday = new ArrayList<>(Arrays.asList(myUid));
-                        } else {
-                            interactedToday = new ArrayList<>(Arrays.asList(myUid));
-                        }
-                    } else {
-                        // Nhắn trong cùng ngày
-                        if (!interactedToday.contains(myUid)) {
-                            interactedToday.add(myUid);
-                        }
-                        if (interactedToday.size() == 2) {
-                            if (!isActive || count == 0) {
-                                count = 1;
-                                isActive = true;
-                            } else {
-                                // Chỉ tăng +1 chuỗi khi cả 2 đã nhắn tin trong ngày hôm nay lần đầu
-                                count++;
-                            }
-                            checkMilestones(chatId, (int) count);
-                        }
-                    }
-
-                    updates.put(Constants.FIELD_STREAK_COUNT, count);
-                    updates.put(Constants.FIELD_STREAK_IS_ACTIVE, isActive && count > 0);
-                    updates.put(Constants.FIELD_STREAK_INTERACTED_TODAY, interactedToday);
-                    updates.put(Constants.FIELD_STREAK_LAST_INTERACTION, FieldValue.serverTimestamp());
-                    updates.put(Constants.FIELD_STREAK_LAST_INTERACTION_DATE, today);
-                    streakRef.update(updates);
-                }
-            });
-        });
+        if (myUid == null || friendId == null || chatId == null || myUid.equals(friendId)) return;
+        String streakId = myUid.compareTo(friendId) < 0 ? myUid + "_" + friendId : friendId + "_" + myUid;
+        DocumentReference ref = db.collection(Constants.COLLECTION_STREAKS).document(streakId);
+        String today = vietnamDate("yyyy-MM-dd");
+        db.runTransaction(transaction -> {
+            com.google.firebase.firestore.DocumentSnapshot doc = transaction.get(ref);
+            Long storedCount = doc.getLong(Constants.FIELD_STREAK_COUNT);
+            StreakPolicy.Result result = StreakPolicy.onMessage(storedCount == null ? 0 : storedCount,
+                    Boolean.TRUE.equals(doc.getBoolean(Constants.FIELD_STREAK_IS_ACTIVE)),
+                    doc.getString(Constants.FIELD_STREAK_LAST_INTERACTION_DATE), today,
+                    (List<String>) doc.get(Constants.FIELD_STREAK_INTERACTED_TODAY), myUid, friendId);
+            Map<String, Object> data = new HashMap<>();
+            data.put(Constants.FIELD_STREAK_COUNT, result.count);
+            data.put(Constants.FIELD_STREAK_IS_ACTIVE, result.active);
+            data.put(Constants.FIELD_STREAK_UIDS, Arrays.asList(myUid, friendId));
+            data.put(Constants.FIELD_STREAK_INTERACTED_TODAY, result.participants);
+            data.put(Constants.FIELD_STREAK_LAST_INTERACTION, FieldValue.serverTimestamp());
+            data.put(Constants.FIELD_STREAK_LAST_INTERACTION_DATE, today);
+            transaction.set(ref, data, com.google.firebase.firestore.SetOptions.merge());
+            if (result.expired) {
+                Map<String, Object> message = new HashMap<>();
+                message.put(Constants.FIELD_MSG_SENDER_ID, "SYSTEM");
+                message.put("createdBy", myUid);
+                message.put(Constants.FIELD_MSG_TEXT, "Chuỗi đã tắt. Nhấn để thắp lại 🔥");
+                message.put(Constants.FIELD_MSG_TYPE, "streak_off");
+                message.put(Constants.FIELD_MSG_CREATED_AT, FieldValue.serverTimestamp());
+                transaction.set(db.collection(Constants.COLLECTION_CHATS).document(chatId)
+                        .collection(Constants.COLLECTION_MESSAGES).document(), message);
+            }
+            return null;
+        }).addOnFailureListener(e -> android.util.Log.e("StreakService", "Could not update streak", e));
     }
 
     public interface OnRelightCallback {
@@ -173,50 +139,36 @@ public class StreakService {
     }
 
     public void relightChatStreak(String myUid, String friendId, String chatId, OnRelightCallback callback) {
-        AppExecutors.getInstance().diskIO().execute(() -> {
-            String streakId = myUid.compareTo(friendId) < 0 ? myUid + "_" + friendId : friendId + "_" + myUid;
-            DocumentReference streakRef = db.collection(Constants.COLLECTION_STREAKS).document(streakId);
-            String today = dateFormat.format(new Date());
-            String currentMonth = new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date());
-
-            streakRef.get().addOnSuccessListener(doc -> {
-                if (doc.exists()) {
-                    long count = doc.getLong(Constants.FIELD_STREAK_COUNT) != null ? doc.getLong(Constants.FIELD_STREAK_COUNT) : 0;
-                    String lastRelightMonth = doc.getString(Constants.FIELD_STREAK_LAST_RELIGHT_MONTH);
-                    long relightCount = doc.getLong(Constants.FIELD_STREAK_RELIGHT_COUNT_MONTH) != null ? doc.getLong(Constants.FIELD_STREAK_RELIGHT_COUNT_MONTH) : 0;
-
-                    if (!currentMonth.equals(lastRelightMonth)) {
-                        relightCount = 0; // Reset số lần thắp lại khi sang tháng mới
-                    }
-
-                    if (relightCount >= 5) {
-                        if (callback != null) callback.onError("Bạn đã hết 5 lần thắp lại chuỗi trong tháng này!");
-                        return;
-                    }
-
-                    relightCount++;
-                    long newCount = count > 0 ? count : 1;
-
-                    Map<String, Object> updates = new HashMap<>();
-                    updates.put(Constants.FIELD_STREAK_IS_ACTIVE, true);
-                    updates.put(Constants.FIELD_STREAK_COUNT, newCount);
-                    updates.put(Constants.FIELD_STREAK_INTERACTED_TODAY, Arrays.asList(myUid));
-                    updates.put(Constants.FIELD_STREAK_LAST_INTERACTION, FieldValue.serverTimestamp());
-                    updates.put(Constants.FIELD_STREAK_LAST_INTERACTION_DATE, today);
-                    updates.put(Constants.FIELD_STREAK_RELIGHT_COUNT_MONTH, relightCount);
-                    updates.put(Constants.FIELD_STREAK_LAST_RELIGHT_MONTH, currentMonth);
-
-                    long finalRelightsLeft = 5 - relightCount;
-                    streakRef.update(updates).addOnSuccessListener(aVoid -> {
-                        sendSystemMessage(chatId, "🔥 Chuỗi đã được thắp lại thành công! (Còn " + finalRelightsLeft + "/5 lần trong tháng này)", "streak_relit");
-                        if (callback != null) callback.onSuccess(finalRelightsLeft);
-                    }).addOnFailureListener(e -> {
-                        if (callback != null) callback.onError("Lỗi khi thắp lại chuỗi: " + e.getMessage());
-                    });
-                } else {
-                    if (callback != null) callback.onError("Không tìm thấy dữ liệu chuỗi.");
-                }
-            });
+        if (myUid == null || friendId == null || chatId == null) {
+            if (callback != null) callback.onError("Cuộc trò chuyện chưa sẵn sàng.");
+            return;
+        }
+        String streakId = myUid.compareTo(friendId) < 0 ? myUid + "_" + friendId : friendId + "_" + myUid;
+        DocumentReference ref = db.collection(Constants.COLLECTION_STREAKS).document(streakId);
+        String month = vietnamDate("yyyy-MM");
+        db.runTransaction(transaction -> {
+            com.google.firebase.firestore.DocumentSnapshot doc = transaction.get(ref);
+            Long count = doc.getLong(Constants.FIELD_STREAK_COUNT);
+            Long saved = doc.getLong(Constants.FIELD_STREAK_RELIGHT_COUNT_MONTH);
+            long left = StreakPolicy.remainingAfterRelight(doc.exists(), count == null ? 0 : count,
+                    Boolean.TRUE.equals(doc.getBoolean(Constants.FIELD_STREAK_IS_ACTIVE)),
+                    doc.getString(Constants.FIELD_STREAK_LAST_RELIGHT_MONTH), saved == null ? 0 : saved, month);
+            Map<String, Object> updates = new HashMap<>();
+            updates.put(Constants.FIELD_STREAK_IS_ACTIVE, true);
+            String today = vietnamDate("yyyy-MM-dd");
+            if (!today.equals(doc.getString(Constants.FIELD_STREAK_LAST_INTERACTION_DATE))) {
+                updates.put(Constants.FIELD_STREAK_LAST_INTERACTION_DATE, today);
+                updates.put(Constants.FIELD_STREAK_INTERACTED_TODAY, new ArrayList<String>());
+            }
+            updates.put(Constants.FIELD_STREAK_RELIGHT_COUNT_MONTH, 5 - left);
+            updates.put(Constants.FIELD_STREAK_LAST_RELIGHT_MONTH, month);
+            transaction.update(ref, updates);
+            return left;
+        }).addOnSuccessListener(left -> {
+            sendSystemMessage(chatId, "🔥 Chuỗi đã được thắp lại! Còn " + left + "/5 lần trong tháng.", "streak_relit");
+            if (callback != null) callback.onSuccess(left);
+        }).addOnFailureListener(e -> {
+            if (callback != null) callback.onError(e.getMessage() != null ? e.getMessage() : "Không thể thắp lại chuỗi.");
         });
     }
 

@@ -48,9 +48,8 @@ public class FriendNoteViewerActivity extends AppCompatActivity {
 
         String myUid = FirebaseAuth.getInstance().getUid();
         if (myUid != null && targetUserId != null && !myUid.equals(targetUserId)) {
-            FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS)
-                    .document(targetUserId)
-                    .update("noteViewers", com.google.firebase.firestore.FieldValue.arrayUnion(myUid));
+            FirebaseFirestore.getInstance().collection("notes").document(targetUserId).collection("views").document(myUid)
+                    .set(java.util.Collections.singletonMap("viewedAt", com.google.firebase.firestore.FieldValue.serverTimestamp()));
         }
 
         findViewById(R.id.btnClose).setOnClickListener(v -> finish());
@@ -80,9 +79,8 @@ public class FriendNoteViewerActivity extends AppCompatActivity {
         if (myUid == null || targetUserId == null) return;
 
         if (isReaction) {
-            FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS)
-                    .document(targetUserId)
-                    .update("noteReactions." + myUid, message);
+            FirebaseFirestore.getInstance().collection("notes").document(targetUserId).collection("views").document(myUid)
+                    .set(java.util.Collections.singletonMap("reaction", message), com.google.firebase.firestore.SetOptions.merge());
         }
 
         com.locketapp.locket_app.features.calls.utils.CallManager.getInstance().getOrCreateChatId(myUid, targetUserId, chatId -> {

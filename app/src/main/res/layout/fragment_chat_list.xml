@@ -20,8 +20,8 @@
             android:layout_toStartOf="@id/ivChatHeaderAvatar"
             android:layout_height="wrap_content"
             android:text="Đoạn chat"
-            android:textColor="@color/amber"
-            android:textSize="26sp"
+            android:textColor="@color/white"
+            android:textSize="28sp"
             android:textStyle="bold" />
         <ImageView
             android:id="@+id/ivChatHeaderAvatar"
@@ -39,8 +39,8 @@
         android:layout_height="wrap_content"
         android:minHeight="48dp"
         android:layout_marginTop="16dp"
-        app:cardBackgroundColor="#262626"
-        app:cardCornerRadius="22dp"
+        app:cardBackgroundColor="#202124"
+        app:cardCornerRadius="18dp"
         app:cardElevation="0dp">
         <EditText
             android:id="@+id/etSearchChat"

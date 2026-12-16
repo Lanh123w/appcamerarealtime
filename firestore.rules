@@ -19,7 +19,7 @@ service cloud.firestore {
       // Cho phép update để phục vụ kết bạn client-side (thêm vào mảng bạn bè, xoá lời mời)
       allow update: if isOwner(userId) || (isAuthenticated()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'friends', 'followers', 'following', 'friendRequestsSent', 'friendRequestsReceived', 'rejectedRequests', 'noteViewers', 'noteReactions'
+          'friends', 'followers', 'following', 'friendRequestsSent', 'friendRequestsReceived', 'rejectedRequests'
         ]));
       allow delete: if isOwner(userId);
 
@@ -117,6 +117,37 @@ service cloud.firestore {
           allow read: if chatMember();
           allow create: if chatMember() && request.auth.uid == get(/databases/$(database)/documents/chats/$(chatId)/calls/$(callId)).data.calleeUid;
         }
+      }
+    }
+
+    // Note bodies are separate from the publicly readable user profile.
+    match /notes/{ownerId} {
+      function canSeeNote() {
+        return isAuthenticated() && (request.auth.uid == ownerId ||
+          (resource != null && request.auth.uid in resource.data.get('allowedUids', [])));
+      }
+      allow get: if canSeeNote();
+      allow list: if false;
+      allow create, update: if isOwner(ownerId)
+        && request.resource.data.userId == ownerId
+        && request.resource.data.keys().hasOnly(['userId', 'noteText', 'noteCreatedAt', 'noteExpiresAt', 'audience', 'allowedUids'])
+        && request.resource.data.noteText is string && request.resource.data.noteText.size() > 0
+        && request.resource.data.noteText.size() <= 120
+        && request.resource.data.audience == 'friends'
+        && request.resource.data.allowedUids is list
+        && request.resource.data.allowedUids.size() <= 1000;
+      allow delete: if isOwner(ownerId);
+      match /views/{viewerId} {
+        function viewerCanSee() {
+          return isAuthenticated() && request.auth.uid == viewerId &&
+            request.auth.uid in get(/databases/$(database)/documents/notes/$(ownerId)).data.allowedUids;
+        }
+        allow read: if isOwner(ownerId);
+        allow create, update: if viewerCanSee()
+          && request.resource.data.keys().hasOnly(['viewedAt', 'reaction'])
+          && (!('viewedAt' in request.resource.data) || request.resource.data.viewedAt is timestamp)
+          && (!('reaction' in request.resource.data) || (request.resource.data.reaction is string && request.resource.data.reaction.size() <= 32));
+        allow delete: if isOwner(ownerId) || (isAuthenticated() && request.auth.uid == viewerId);
       }
     }
 

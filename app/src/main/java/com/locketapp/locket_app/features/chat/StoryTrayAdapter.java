@@ -35,13 +35,20 @@ public class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapter.View
     }
 
     private final java.util.Map<String,com.google.firebase.firestore.DocumentSnapshot> users=new java.util.HashMap<>();
+    private final java.util.Map<String,com.google.firebase.firestore.DocumentSnapshot> notes=new java.util.HashMap<>();
+    private final java.util.Map<String,com.google.firebase.firestore.ListenerRegistration> noteListeners=new java.util.HashMap<>();
     private final java.util.Map<String,com.google.firebase.firestore.ListenerRegistration> listeners=new java.util.HashMap<>();
-    public void release() { for(com.google.firebase.firestore.ListenerRegistration r:listeners.values()) r.remove(); listeners.clear(); users.clear(); }
+    public void release() { for(com.google.firebase.firestore.ListenerRegistration r:listeners.values()) r.remove(); listeners.clear(); users.clear(); for(com.google.firebase.firestore.ListenerRegistration r:noteListeners.values()) r.remove(); noteListeners.clear(); notes.clear(); }
     public void updateList(List<StoryModel> newList) {
         java.util.Set<String> ids=new java.util.HashSet<>(); for(StoryModel story:newList) if(story.getUserId() != null) ids.add(story.getUserId());
         for(String id:new java.util.ArrayList<>(listeners.keySet())) if(!ids.contains(id)) { listeners.remove(id).remove(); users.remove(id); }
         for(String id:ids) if(!listeners.containsKey(id)) listeners.put(id,FirebaseFirestore.getInstance().collection("users").document(id).addSnapshotListener((doc,error) -> {
             if(doc != null) { users.put(id,doc); new android.os.Handler(android.os.Looper.getMainLooper()).post(this::notifyDataSetChanged); }
+        }));
+        for(String id:new java.util.ArrayList<>(noteListeners.keySet())) if(!ids.contains(id)) { noteListeners.remove(id).remove(); notes.remove(id); }
+        for(String id:ids) if(!noteListeners.containsKey(id)) noteListeners.put(id,FirebaseFirestore.getInstance().collection("notes").document(id).addSnapshotListener((doc,error) -> {
+            if(error != null || doc == null || !doc.exists()) notes.remove(id); else notes.put(id,doc);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(this::notifyDataSetChanged);
         }));
         this.stories = newList;
         notifyDataSetChanged();
@@ -88,10 +95,12 @@ public class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapter.View
         holder.viewOnlineDot.setVisibility(View.GONE);
         com.google.firebase.firestore.DocumentSnapshot userDoc=users.get(story.getUserId());
         if(userDoc != null && userDoc.exists()) {
-            String name=userDoc.getString("displayName"),avatar=userDoc.getString("avatarUrl"),note=userDoc.getString("noteText");
+            String name=userDoc.getString("displayName"),avatar=userDoc.getString("avatarUrl");
+            com.google.firebase.firestore.DocumentSnapshot noteDoc = notes.get(story.getUserId());
+            String note = noteDoc == null ? null : noteDoc.getString("noteText");
             if(!isMe && name != null) holder.name.setText(name);
             if(avatar != null && !avatar.isEmpty()) Glide.with(context).load(avatar).placeholder(R.drawable.default_avatar).into(holder.avatar);
-            boolean active=com.locketapp.locket_app.core.services.NoteService.isActive(note,userDoc.getTimestamp("noteExpiresAt"));
+            boolean active=com.locketapp.locket_app.core.services.NoteService.isActive(note,noteDoc == null ? null : noteDoc.getTimestamp("noteExpiresAt"));
             holder.cardNoteBubbleTray.setVisibility(active || isMe ? View.VISIBLE : View.INVISIBLE);
             holder.tvNoteBubbleText.setText(active ? note : isMe ? "Đang nghĩ về…" : "");
             holder.tvNoteBubbleText.setTextColor(active ? Color.WHITE : Color.LTGRAY);

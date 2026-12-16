@@ -170,7 +170,7 @@ public class ChatDetailActivity extends AppCompatActivity {
                         }
                     });
                 }
-            } else {
+            } else if (!"streak_relit".equals(msg.getType()) && !"milestone".equals(msg.getType())) {
                 NicknameManager.showNicknamesDialog(this, chatId, friendId, friendName, null);
             }
         });

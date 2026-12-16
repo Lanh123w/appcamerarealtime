@@ -28,6 +28,10 @@ public class StoryService {
         uploadStory(uid,imageUrl,caption,false,listener);
     }
     public void uploadStory(String uid,String imageUrl,String caption,boolean isVideo,OnStoryUploadedListener listener) {
+        uploadStory(uid, imageUrl, caption, isVideo, java.util.Collections.emptyList(), listener);
+    }
+    public void uploadStory(String uid,String imageUrl,String caption,boolean isVideo,java.util.List<String> taggedUids,OnStoryUploadedListener listener) {
+        final java.util.List<String> tags = new java.util.ArrayList<>(taggedUids);
         AppExecutors.getInstance().diskIO().execute(() -> {
             Calendar cal = Calendar.getInstance();
             Date createdAt = cal.getTime();
@@ -36,6 +40,7 @@ public class StoryService {
 
             Map<String, Object> storyData = new HashMap<>();
             storyData.put("mediaType",isVideo ? "video" : "image");
+            storyData.put("taggedUids", tags);
             storyData.put(Constants.FIELD_STORY_USER_ID, uid);
             storyData.put(Constants.FIELD_STORY_IMAGE_URL, imageUrl);
             storyData.put(Constants.FIELD_STORY_CAPTION, caption);

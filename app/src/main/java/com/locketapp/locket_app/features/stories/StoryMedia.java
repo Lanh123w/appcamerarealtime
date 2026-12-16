@@ -25,5 +25,12 @@ public final class StoryMedia implements DefaultLifecycleObserver {
     }
     @Override public void onStart(LifecycleOwner owner) { if(player != null) player.play(); }
     @Override public void onStop(LifecycleOwner owner) { if(player != null) player.pause(); }
-    @Override public void onDestroy(LifecycleOwner owner) { video.setPlayer(null); if(player != null) { player.release(); player=null; } }
+    public void release() {
+        activity.getLifecycle().removeObserver(this);
+        video.setPlayer(null);
+        if(player != null) { player.release(); player=null; }
+        ViewGroup parent = (ViewGroup) video.getParent();
+        if (parent != null) parent.removeView(video);
+    }
+    @Override public void onDestroy(LifecycleOwner owner) { release(); }
 }

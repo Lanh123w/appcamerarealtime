@@ -41,6 +41,7 @@ public class CreateStoryActivity extends AppCompatActivity {
     private ActivityCreateStoryBinding binding;
     private String imagePath;
     private boolean isVideo;
+    private final ArrayList<String> taggedUids = new ArrayList<>();
     private StoryMedia media;
     private final androidx.activity.result.ActivityResultLauncher<String[]> pickMedia=registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),this::loadPickedMedia);
     private String selectedUri;
@@ -63,8 +64,10 @@ public class CreateStoryActivity extends AppCompatActivity {
     private void showSelectedMedia() {
         media.show(android.net.Uri.fromFile(new File(imagePath)).toString(),isVideo);
         binding.btnAddText.setVisibility(isVideo ? View.GONE : View.VISIBLE);
+        binding.btnColorFilter.setVisibility(isVideo ? View.GONE : View.VISIBLE);
+        binding.btnTagFriend.setVisibility(View.VISIBLE);
     }
-    @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); state.putString("mediaPath",imagePath); state.putBoolean("isVideo",isVideo); state.putString("selectedUri",selectedUri); }
+    @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); state.putString("mediaPath",imagePath); state.putBoolean("isVideo",isVideo); state.putString("selectedUri",selectedUri); state.putStringArrayList("taggedUids", taggedUids); }
     private ScaleGestureDetector scaleGestureDetector;
     private float scaleFactor = 1.0f;
     private float lastTouchX, lastTouchY;
@@ -76,6 +79,8 @@ public class CreateStoryActivity extends AppCompatActivity {
         binding = ActivityCreateStoryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        if (savedInstanceState != null && savedInstanceState.getStringArrayList("taggedUids") != null)
+            taggedUids.addAll(savedInstanceState.getStringArrayList("taggedUids"));
         media=new StoryMedia(this,binding.ivStoryCanvas);
         imagePath=savedInstanceState == null ? getIntent().getStringExtra("imagePath") : savedInstanceState.getString("mediaPath");
         isVideo=savedInstanceState == null ? getIntent().getBooleanExtra("isVideo",false) : savedInstanceState.getBoolean("isVideo");
@@ -125,7 +130,58 @@ public class CreateStoryActivity extends AppCompatActivity {
         binding.btnClose.setOnClickListener(v -> finish());
         binding.btnAddText.setOnClickListener(v -> showAddTextDialog());
         binding.btnTagFriend.setOnClickListener(v -> showTagFriendBottomSheet());
+        binding.btnColorFilter.setOnClickListener(v -> showColorFilters());
         binding.btnShareStory.setOnClickListener(v -> uploadAndShareStory());
+    }
+
+    private void showColorFilters() {
+        String[] options = {"Gốc", "Đen trắng", "Ấm áp", "Rực rỡ"};
+        new AlertDialog.Builder(this).setTitle("Bộ lọc màu").setItems(options, (dialog, index) -> {
+            android.graphics.ColorMatrix matrix = new android.graphics.ColorMatrix();
+            if (index == 1) matrix.setSaturation(0f);
+            if (index == 2) matrix.set(new float[]{1.1f,0,0,0,12, 0,1.02f,0,0,4, 0,0,0.88f,0,0, 0,0,0,1,0});
+            if (index == 3) matrix.setSaturation(1.5f);
+            binding.ivStoryCanvas.setColorFilter(new android.graphics.ColorMatrixColorFilter(matrix));
+        }).show();
+    }
+
+    private void editSticker(TextView sticker) {
+        String[] choices = {"Sửa chữ", "Xóa chữ"};
+        new AlertDialog.Builder(this).setItems(choices, (dialog, which) -> {
+            if (which == 1) { binding.flStickersContainer.removeView(sticker); return; }
+            EditText input = new EditText(this);
+            input.setText(sticker.getText());
+            input.setSelection(input.length());
+            new AlertDialog.Builder(this).setTitle("Sửa chữ").setView(input)
+                    .setPositiveButton("Lưu", (d, w) -> {
+                        String text = input.getText().toString().trim();
+                        if (text.isEmpty()) binding.flStickersContainer.removeView(sticker);
+                        else sticker.setText(text);
+                    }).setNegativeButton("Hủy", null).show();
+        }).show();
+    }
+
+    /** Render only the media and stickers, never the editing controls. */
+    private android.graphics.Bitmap renderEditedImage() {
+        View image = binding.ivStoryCanvas;
+        int width = binding.storyRoot.getWidth(), height = binding.storyRoot.getHeight();
+        if (width <= 0 || height <= 0 || binding.ivStoryCanvas.getDrawable() == null)
+            throw new IllegalStateException("Ảnh chưa tải xong. Vui lòng thử lại.");
+        float factor = Math.min(1f, 1080f / Math.max(width, height));
+        android.graphics.Bitmap result = android.graphics.Bitmap.createBitmap(Math.max(1, Math.round(width * factor)), Math.max(1, Math.round(height * factor)), android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(result);
+        canvas.scale(factor, factor);
+        canvas.drawColor(Color.BLACK);
+        canvas.save();
+        canvas.translate(image.getLeft(), image.getTop());
+        canvas.concat(image.getMatrix());
+        image.draw(canvas);
+        canvas.restore();
+        canvas.save();
+        canvas.translate(binding.flStickersContainer.getLeft(), binding.flStickersContainer.getTop());
+        binding.flStickersContainer.draw(canvas);
+        canvas.restore();
+        return result;
     }
 
     private void showAddTextDialog() {
@@ -162,9 +218,15 @@ public class CreateStoryActivity extends AppCompatActivity {
         params.gravity = Gravity.CENTER;
         tv.setLayoutParams(params);
 
+        android.view.GestureDetector detector = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override public boolean onDown(MotionEvent e) { return true; }
+                    @Override public void onLongPress(MotionEvent e) { editSticker(tv); }
+                });
         final float[] dX = new float[1];
         final float[] dY = new float[1];
         tv.setOnTouchListener((View v, MotionEvent event) -> {
+            detector.onTouchEvent(event);
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
                     dX[0] = v.getX() - event.getRawX();
@@ -186,34 +248,54 @@ public class CreateStoryActivity extends AppCompatActivity {
     }
 
     private void showTagFriendBottomSheet() {
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
-        View view = getLayoutInflater().inflate(R.layout.dialog_friend_filter_popover, null);
-
-        RecyclerView rv = view.findViewById(R.id.rvFriendFilterList);
-        rv.setLayoutManager(new LinearLayoutManager(this));
-
-        String myUid = FirebaseAuth.getInstance().getUid();
-        if (myUid == null) return;
-
-        FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS).document(myUid).get()
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+        binding.btnTagFriend.setEnabled(false);
+        FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS).document(uid).get()
                 .addOnSuccessListener(snapshot -> {
-                    if (snapshot.exists()) {
-                        List<String> friendUids = (List<String>) snapshot.get(Constants.FIELD_USER_FRIENDS);
-                        if (friendUids != null && !friendUids.isEmpty()) {
-                            FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS)
-                                    .whereIn(com.google.firebase.firestore.FieldPath.documentId(), friendUids.size() > 10 ? friendUids.subList(0, 10) : friendUids)
-                                    .get()
-                                    .addOnSuccessListener(q -> {
-                                        List<UserModel> friends = q.toObjects(UserModel.class);
-                                        FriendListAdapter adapter = new FriendListAdapter(friends);
-                                        rv.setAdapter(adapter);
-                                    });
-                        }
+                    List<String> ids = (List<String>) snapshot.get(Constants.FIELD_USER_FRIENDS);
+                    if (ids == null || ids.isEmpty()) {
+                        binding.btnTagFriend.setEnabled(true);
+                        Toast.makeText(this, "Chưa có bạn bè để gắn thẻ.", Toast.LENGTH_SHORT).show();
+                        return;
                     }
+                    List<com.google.android.gms.tasks.Task<com.google.firebase.firestore.QuerySnapshot>> tasks = new ArrayList<>();
+                    for (int start = 0; start < ids.size(); start += 30) {
+                        List<String> page = new ArrayList<>(ids.subList(start, Math.min(start + 30, ids.size())));
+                        tasks.add(FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS)
+                                .whereIn(com.google.firebase.firestore.FieldPath.documentId(), page).get());
+                    }
+                    com.google.android.gms.tasks.Tasks.whenAllSuccess(tasks).addOnSuccessListener(results -> {
+                        binding.btnTagFriend.setEnabled(true);
+                        if (isFinishing() || isDestroyed()) return;
+                        List<UserModel> friends = new ArrayList<>();
+                        for (Object result : results) for (com.google.firebase.firestore.DocumentSnapshot doc : ((com.google.firebase.firestore.QuerySnapshot) result).getDocuments()) {
+                            UserModel friend = com.locketapp.locket_app.core.services.UserDirectory.from(doc);
+                            if (friend != null) friends.add(friend);
+                        }
+                        friends.sort((a, b) -> String.valueOf(a.getDisplayName()).compareToIgnoreCase(String.valueOf(b.getDisplayName())));
+                        String[] names = new String[friends.size()];
+                        boolean[] checked = new boolean[friends.size()];
+                        for (int i = 0; i < friends.size(); i++) {
+                            names[i] = friends.get(i).getDisplayName() == null ? friends.get(i).getUid() : friends.get(i).getDisplayName();
+                            checked[i] = taggedUids.contains(friends.get(i).getUid());
+                        }
+                        new AlertDialog.Builder(this).setTitle("Gắn thẻ bạn bè")
+                                .setMultiChoiceItems(names, checked, (dialog, which, value) -> checked[which] = value)
+                                .setNegativeButton("Hủy", null)
+                                .setPositiveButton("Lưu", (dialog, which) -> {
+                                    taggedUids.clear();
+                                    for (int i = 0; i < friends.size(); i++) if (checked[i]) taggedUids.add(friends.get(i).getUid());
+                                    Toast.makeText(this, "Đã chọn " + taggedUids.size() + " người.", Toast.LENGTH_SHORT).show();
+                                }).show();
+                    }).addOnFailureListener(error -> {
+                        binding.btnTagFriend.setEnabled(true);
+                        Toast.makeText(this, "Không tải được danh sách bạn bè.", Toast.LENGTH_SHORT).show();
+                    });
+                }).addOnFailureListener(error -> {
+                    binding.btnTagFriend.setEnabled(true);
+                    Toast.makeText(this, "Không tải được danh sách bạn bè.", Toast.LENGTH_SHORT).show();
                 });
-
-        dialog.setContentView(view);
-        dialog.show();
     }
 
     private void uploadAndShareStory() {
@@ -224,10 +306,38 @@ public class CreateStoryActivity extends AppCompatActivity {
         binding.loadingOverlay.setVisibility(View.VISIBLE);
         binding.btnShareStory.setEnabled(false);
 
-        File file = new File(imagePath);
+        if (isVideo) { uploadFile(new File(imagePath), false); return; }
+        final android.graphics.Bitmap edited;
+        try { edited = renderEditedImage(); }
+        catch (RuntimeException error) {
+            binding.loadingOverlay.setVisibility(View.GONE);
+            binding.btnShareStory.setEnabled(true);
+            Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
+        com.locketapp.locket_app.core.util.AppExecutors.getInstance().diskIO().execute(() -> {
+            File output = null;
+            try {
+                output = File.createTempFile("edited_story_", ".jpg", getCacheDir());
+                try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                    if (!edited.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, stream)) throw new IOException("Không thể lưu ảnh đã chỉnh sửa.");
+                }
+                uploadFile(output, true);
+            } catch (IOException error) {
+                if (output != null) output.delete();
+                runOnUiThread(() -> {
+                    binding.loadingOverlay.setVisibility(View.GONE); binding.btnShareStory.setEnabled(true);
+                    Toast.makeText(this, "Không thể xử lý ảnh. Vui lòng thử lại.", Toast.LENGTH_LONG).show();
+                });
+            } finally { edited.recycle(); }
+        });
+    }
+
+    private void uploadFile(File file, boolean deleteAfterUpload) {
         CloudinaryService.getInstance().uploadFile(file, "stories", isVideo, new Callback() {
             @Override
             public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                if (deleteAfterUpload) file.delete();
                 runOnUiThread(() -> {
                     Toast.makeText(CreateStoryActivity.this, "Lỗi upload: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     binding.loadingOverlay.setVisibility(View.GONE);
@@ -237,8 +347,11 @@ public class CreateStoryActivity extends AppCompatActivity {
 
             @Override
             public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                String body = response.body() != null ? response.body().string() : "";
-                if (response.isSuccessful()) {
+                String body;
+                boolean success = response.isSuccessful();
+                try (Response closed = response) { body = response.body() != null ? response.body().string() : ""; }
+                if (deleteAfterUpload) file.delete();
+                if (success) {
                     try {
                         JSONObject json = new JSONObject(body);
                         String url = json.getString("secure_url");

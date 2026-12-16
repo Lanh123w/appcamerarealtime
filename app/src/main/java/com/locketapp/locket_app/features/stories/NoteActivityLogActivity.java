@@ -60,7 +60,7 @@ public class NoteActivityLogActivity extends AppCompatActivity {
         }
 
         if(user == null) { finish(); return; }
-        noteRegistration=FirebaseFirestore.getInstance().collection("users").document(user.getUid()).addSnapshotListener((doc,error) -> {
+        noteRegistration=FirebaseFirestore.getInstance().collection("notes").document(user.getUid()).addSnapshotListener((doc,error) -> {
             if(doc != null) {
                 String text=doc.getString("noteText");
                 if(!NoteService.isActive(text,doc.getTimestamp("noteExpiresAt"))) { finish(); return; }
@@ -75,13 +75,13 @@ public class NoteActivityLogActivity extends AppCompatActivity {
         
         findViewById(R.id.btnViewActivityLog).setOnClickListener(v -> {
             if (user != null) {
-                FirebaseFirestore.getInstance().collection(Constants.COLLECTION_USERS).document(user.getUid())
+                FirebaseFirestore.getInstance().collection("notes").document(user.getUid()).collection("views")
                         .get()
                         .addOnSuccessListener(doc -> {
-                            if (doc.exists()) {
-                                java.util.List<String> viewers = (java.util.List<String>) doc.get("noteViewers");
-                                if (viewers != null && !viewers.isEmpty()) {
-                                    Toast.makeText(this, "Có " + viewers.size() + " người đã xem ghi chú của bạn!", Toast.LENGTH_LONG).show();
+                            if (doc != null) {
+                                int viewers = doc.size();
+                                if (viewers > 0) {
+                                    Toast.makeText(this, "Có " + viewers + " người đã xem ghi chú của bạn!", Toast.LENGTH_LONG).show();
                                 } else {
                                     Toast.makeText(this, "Chưa có ai xem ghi chú của bạn.", Toast.LENGTH_SHORT).show();
                                 }
